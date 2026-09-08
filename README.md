@@ -22,4 +22,4 @@ Use it as the Docker image in a Rust egg. Existing startup commands such as this
 if [[ -d .git ]] && [[ ${AUTO_UPDATE} == "1" ]]; then git pull; fi; cargo run --release --locked
 ```
 
-The image supports `linux/amd64` and `linux/arm64`. GitHub Actions rebuilds it weekly and whenever the Dockerfile changes.
+The image supports `linux/amd64`. GitHub Actions rebuilds it weekly and whenever the Dockerfile changes.
