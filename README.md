@@ -10,6 +10,7 @@ It extends `ghcr.io/ptero-eggs/yolks:rust_latest`, preserving its Pterodactyl en
 
 Included additions:
 
+- The latest stable Rust toolchain (with rustfmt and clippy), installed at image build time so it does not lag behind the upstream base image
 - GCC, G++, Make, Autoconf, Automake, and Libtool
 - CMake and Ninja
 - Clang, libclang, and LLD
