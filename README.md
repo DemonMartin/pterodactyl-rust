@@ -13,6 +13,7 @@ Included additions:
 - The latest stable Rust toolchain (with rustfmt and clippy), installed at image build time so it does not lag behind the upstream base image
 - GCC, G++, Make, Autoconf, Automake, and Libtool
 - CMake and Ninja
+- Git and Git LFS, with the LFS filters registered system-wide so `git clone` and `git pull` fetch LFS objects automatically
 - Clang, libclang, and LLD
 - OpenSSL and zlib development headers
 - NASM, Perl, Python, musl tools, pkg-config, and Protobuf compiler
