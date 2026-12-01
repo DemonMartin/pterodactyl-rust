@@ -13,6 +13,8 @@ RUN apt-get update \
         build-essential \
         clang \
         cmake \
+        git \
+        git-lfs \
         libclang-dev \
         libssl-dev \
         libtool \
@@ -27,10 +29,11 @@ RUN apt-get update \
         zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# The upstream yolks image is rebuilt rarely, so its Rust can lag far behind stable.
-# Install the current stable toolchain here so every image build ships the latest Rust.
-# CARGO_HOME is overridden for this step because the base sets it to /home/container/.cargo,
-# which is replaced by the server volume at runtime. The rustup proxies live in /usr/local/cargo.
+# System scope, since /home/container is replaced by the server volume at runtime.
+RUN git lfs install --system --skip-repo \
+    && git lfs version
+
+# The base image's Rust lags behind stable. CARGO_HOME points at the runtime volume, so override it here.
 RUN export CARGO_HOME=/usr/local/cargo \
     && old_toolchains="$(rustup toolchain list | awk '{print $1}' | grep -v '^stable-' || true)" \
     && rustup set profile minimal \
