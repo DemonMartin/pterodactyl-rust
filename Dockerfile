@@ -1,6 +1,5 @@
 ARG SCCACHE_VERSION=0.21.0
 
-# Build sccache in its own stage so its build artifacts never reach the final image.
 FROM ghcr.io/ptero-eggs/yolks:rust_latest AS sccache
 ARG SCCACHE_VERSION
 USER root
@@ -58,9 +57,7 @@ RUN export CARGO_HOME=/usr/local/cargo \
 
 COPY --from=sccache /opt/sccache/bin/sccache /usr/local/bin/sccache
 
-# Cache compiler output with sccache by default. The cache lives on the server volume, so it survives
-# restarts and reinstalls that wipe target/. Override any of these in the egg, or set RUSTC_WRAPPER to
-# an empty value to turn caching off.
+# The cache lives on the server volume so it survives restarts. Set RUSTC_WRAPPER empty to disable.
 ENV RUSTC_WRAPPER=/usr/local/bin/sccache \
     SCCACHE_DIR=/home/container/.cache/sccache \
     SCCACHE_CACHE_SIZE=5G \
