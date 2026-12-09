@@ -1,3 +1,14 @@
+ARG SCCACHE_VERSION=0.21.0
+
+FROM ghcr.io/ptero-eggs/yolks:rust_latest AS sccache
+ARG SCCACHE_VERSION
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libssl-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+RUN CARGO_HOME=/tmp/cargo cargo install sccache --version "${SCCACHE_VERSION}" --locked --root /opt/sccache \
+    && /opt/sccache/bin/sccache --version
+
 FROM ghcr.io/ptero-eggs/yolks:rust_latest
 
 LABEL org.opencontainers.image.source="https://github.com/DemonMartin/pterodactyl-rust"
@@ -43,5 +54,13 @@ RUN export CARGO_HOME=/usr/local/cargo \
     && chmod -R a+w "$RUSTUP_HOME" "$CARGO_HOME" \
     && rustc --version \
     && cargo --version
+
+COPY --from=sccache /opt/sccache/bin/sccache /usr/local/bin/sccache
+
+# The cache lives on the server volume so it survives restarts. Set RUSTC_WRAPPER empty to disable.
+ENV RUSTC_WRAPPER=/usr/local/bin/sccache \
+    SCCACHE_DIR=/home/container/.cache/sccache \
+    SCCACHE_CACHE_SIZE=5G \
+    SCCACHE_IGNORE_SERVER_IO_ERROR=1
 
 USER container
